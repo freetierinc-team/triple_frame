@@ -135,6 +135,58 @@
     padding: 3px 8px;
     font-size: 12px;
   }
+  /* ---------- 番号マーク ---------- */
+  #numBox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: #333;
+    border: 1px solid #5a5a5a;
+    border-radius: 4px;
+    padding: 3px 6px;
+  }
+  #numBox label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: #ddd;
+    white-space: nowrap;
+    user-select: none;
+  }
+  #numBox label.chk { cursor: pointer; }
+  #numBox input[type=checkbox] {
+    margin: 0;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+  #numBox input[type=number] {
+    width: 44px;
+    text-align: center;
+    background: #222;
+    color: #fff;
+    border: 1px solid #5a5a5a;
+    border-radius: 3px;
+    font-size: 13px;
+    padding: 3px 2px;
+  }
+  #numBox .unit { font-size: 12px; color: #ccc; }
+  #numBox button {
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+  #numCorner { display: flex; gap: 2px; }
+  #numCorner button { padding: 3px 6px; }
+  #numCorner button.on,
+  #numCorner button.on:hover:not(:disabled) {
+    background: #ED1C24;
+    border-color: #ff8a8f;
+    color: #fff;
+  }
   /* ---------- キャンバス領域 ---------- */
   #canvasArea {
     flex: 1 1 auto;
@@ -274,6 +326,19 @@
       <button id="btnFineCommit" type="button" title="Enter" disabled>確定 (Enter)</button>
       <button id="btnFineCancel" type="button" title="Esc" disabled>取消 (Esc)</button>
     </div>
+    <div id="numBox">
+      <label class="chk" for="numMode" title="オンにすると、クリックで①②③…の番号マークを置けます(枠のドラッグ描画は行いません)"><input id="numMode" type="checkbox">番号モード</label>
+      <label for="numNext"><span id="numNextLabel">次の番号</span><input id="numNext" type="number" min="1" max="99" step="1" value="1"></label>
+      <label for="numSize" title="番号マークの直径(白いふちを含む)">番号の大きさ<input id="numSize" type="number" min="12" max="120" step="1" value="28"><span class="unit">px</span></label>
+      <div id="numCorner" title="枠に付ける番号の位置">
+        <button type="button" data-corner="nw">左上</button>
+        <button type="button" data-corner="ne">右上</button>
+        <button type="button" data-corner="sw">左下</button>
+        <button type="button" data-corner="se">右下</button>
+      </div>
+      <label class="chk" for="numAuto" title="オンにすると、枠を確定するたびにその枠の角へ番号を付けます"><input id="numAuto" type="checkbox">枠に番号を自動で付ける</label>
+      <button id="btnRenumber" type="button" title="仮の番号を追加した順に1から振り直します" disabled>番号を振り直す</button>
+    </div>
   </div>
 
   <div id="canvasArea">
@@ -284,7 +349,7 @@
   </div>
 
   <div id="bottom">
-    <div id="helpText">ドラッグ: 枠を描く / Ctrl+Z: 戻す / Ctrl+C: コピー / Ctrl+S: PNG保存 / Ctrl+V: 貼り付け読込 / Ctrl+O: 開く / Ctrl+ホイール: 拡大縮小 / ホイール: スクロール / スペース+ドラッグ: 移動 / 微調整モード: 枠をドラッグ・十字キーで移動、ハンドルやCtrl+十字キーで大きさ変更(Shiftで10px)、Enter: 確定、Esc: 取消 / 組み合わせモード: ドラッグで四角を追加(重なった形の外周だけに枠)、四角をクリックで選択・ドラッグで移動、Delete: 選択中を削除、Ctrl+Z: 最後の四角を削除、Alt: 吸着なし、Enter: 確定、Esc: 取消 ※画像はサーバーに送信されず、すべてこのブラウザ内で処理されます</div>
+    <div id="helpText">ドラッグ: 枠を描く / Ctrl+Z: 戻す / Ctrl+C: コピー / Ctrl+S: PNG保存 / Ctrl+V: 貼り付け読込 / Ctrl+O: 開く / Ctrl+ホイール: 拡大縮小 / ホイール: スクロール / スペース+ドラッグ: 移動 / 微調整モード: 枠をドラッグ・十字キーで移動、ハンドルやCtrl+十字キーで大きさ変更(Shiftで10px)、Enter: 確定、Esc: 取消 / 組み合わせモード: ドラッグで四角を追加(重なった形の外周だけに枠)、四角をクリックで選択・ドラッグで移動、Delete: 選択中を削除、Ctrl+Z: 最後の四角を削除、Alt: 吸着なし、Enter: 確定、Esc: 取消 / 番号モード: クリックで番号を追加、マークをドラッグで移動・選択中をもう一度クリックで選択解除、Delete: 削除、十字キー: 移動(Shiftで10px)、数字キー: 番号変更、位置ボタン: 枠の角へ、Enter: 焼き込み、Esc: 全部取消、Ctrl+Z: 最後の番号を削除 ※画像はサーバーに送信されず、すべてこのブラウザ内で処理されます</div>
     <div id="statusBar">
       <div id="posLabel" title="マウス位置(画像のピクセル座標)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#333" stroke-width="1.2" stroke-linejoin="round"><path d="M3 1.5v10l2.6-2.4 1.8 3.9 1.6-.7-1.8-3.8H11z"/></svg><span id="posText"></span></div>
       <div id="selLabel" title="ドラッグ中の範囲の大きさ"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#333" stroke-width="1.2"><rect x="1.5" y="2.5" width="11" height="9" rx="0.5" stroke-dasharray="2 1.5"/></svg><span id="selText"></span></div>
@@ -588,6 +653,24 @@
   let redrawRaf = 0;
   const SNAP_PX = 10;        // 吸着する距離(画面上のpx)
   const GUIDE_COLOR = "#00E0FF";
+  // 番号マーク(焼き込み前の「仮の番号」)
+  const numModeInput = el("numMode");
+  const numAutoInput = el("numAuto");
+  const numNextInput = el("numNext");
+  const numSizeInput = el("numSize");
+  const MARK_SIZE_MIN = 12, MARK_SIZE_MAX = 120, MARK_SIZE_DEFAULT = 28;
+  const MARK_NUM_MIN = 1, MARK_NUM_MAX = 99;
+  const MARK_CORNERS = ["nw", "ne", "sw", "se"];
+  const MARK_FONT = 'system-ui, "Segoe UI", "Meiryo", sans-serif';
+  let numberMode = false;
+  let autoNumber = false;
+  let markSize = MARK_SIZE_DEFAULT;
+  let markCorner = "nw";
+  let marks = [];            // { n, x, y, d, box: [x0,y0,x1,y1](両端含む)|null, corner, atCorner } 追加順
+  let markSel = -1;          // 選択中のマーク(-1: なし)
+  let markOp = null;         // マークのドラッグ中の状態
+  let nextNumber = 1;        // 次に置く番号
+  let lastStatusMsg = "";
 
   // ---------- 太さの永続化 ----------
   function loadThickness() {
@@ -631,8 +714,31 @@
   if (combineMode && fineMode) { fineMode = false; fineModeInput.checked = false; saveFineMode(false); } // 排他
   combineModeInput.checked = combineMode;
 
+  // ---------- 番号マーク設定の永続化 ----------
+  function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function lsSet(key, v) { try { localStorage.setItem(key, v); } catch (e) { /* 保存失敗は無視 */ } }
+  numberMode = lsGet("triple_frame_number_mode") === "1";
+  autoNumber = lsGet("triple_frame_auto_number") === "1";
+  (function () {
+    const n = parseInt(lsGet("triple_frame_mark_size"), 10);
+    if (Number.isFinite(n) && n >= MARK_SIZE_MIN && n <= MARK_SIZE_MAX) markSize = n;
+    const c = lsGet("triple_frame_mark_corner");
+    if (MARK_CORNERS.includes(c)) markCorner = c;
+  })();
+  numModeInput.checked = numberMode;
+  numAutoInput.checked = autoNumber;
+
   // ---------- 共通 ----------
-  function setStatus(msg) { statusText.textContent = msg; }
+  function setStatus(msg) { lastStatusMsg = msg; renderStatus(); }
+  // 番号モード中はステータスの後ろに番号の個数と操作のヒントを付ける(オフのときは msg そのまま)
+  function renderStatus() {
+    if (numberMode && sourceCanvas) {
+      const info = `番号: ${marks.length}個(クリックで追加・ドラッグで移動・Deleteで削除・Enterで確定)`;
+      statusText.textContent = lastStatusMsg ? `${lastStatusMsg} / ${info}` : info;
+    } else {
+      statusText.textContent = lastStatusMsg;
+    }
+  }
 
   function cloneCanvas(src) {
     const c = document.createElement("canvas");
@@ -655,10 +761,11 @@
     el("btnCopy").disabled = !has;
     el("btnSavePng").disabled = !has;
     el("btnSaveJpg").disabled = !has;
-    const hasTemp = !!pending || combineRects.length > 0;
+    const hasTemp = !!pending || combineRects.length > 0 || marks.length > 0;
     el("btnUndo").disabled = history.length === 0 && !hasTemp;
     el("btnFineCommit").disabled = !hasTemp;
     el("btnFineCancel").disabled = !hasTemp;
+    el("btnRenumber").disabled = marks.length === 0;
     ["btnZoomOut", "btnZoomIn", "btnZoomFit", "zoomSelect", "zoomSlider"].forEach((id) => { el(id).disabled = !has; });
   }
 
@@ -710,6 +817,7 @@
     if (pending) drawPending(pending);
     if (combineMode) drawCombine();
     else if (dragBox) drawPreview(dragBox);
+    if (marks.length) drawMarksOverlay();
     updateZoomLabel();
   }
   // マウス移動中の再描画は1フレームに1回へ間引く
@@ -807,7 +915,7 @@
   }
   function updateCursor() {
     view.style.cursor = panning ? "grabbing" : (spaceDown ? "grab" :
-      ((editOp && editOp.cursor) || hoverCursor || "crosshair"));
+      ((markOp && "move") || (editOp && editOp.cursor) || hoverCursor || "crosshair"));
   }
 
   function drawPreview(box) {
@@ -1277,6 +1385,268 @@
     }
   }
 
+  // ---------- 番号マーク ----------
+  // 丸(白ふち+赤)+白い数字を描く。sx,sy は描画先 ctx 上の中心座標(呼び出し側で変換済み)、
+  // d は元画像pxでの外径(白ふちを含む)、k は描画先での倍率(焼き込みは1、表示は scale)
+  function drawMark(ctx, sx, sy, d, n, k) {
+    const r = (d / 2) * k;
+    const bw = Math.max(2, d * 0.08) * k;
+    const ri = Math.max(0.5, r - bw);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = WHITE;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(sx, sy, ri, 0, Math.PI * 2);
+    ctx.fillStyle = RED;
+    ctx.fill();
+    const s = String(n);
+    let fs = ri * 1.25;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = `bold ${fs}px ${MARK_FONT}`;
+    let m = ctx.measureText(s);
+    const maxW = ri * 1.5;  // 2桁でも丸の内側に収まる幅
+    const tw = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) || m.width;
+    if (tw > maxW) {
+      fs *= maxW / tw;
+      ctx.font = `bold ${fs}px ${MARK_FONT}`;
+      m = ctx.measureText(s);
+    }
+    const L = m.actualBoundingBoxLeft || 0, R = m.actualBoundingBoxRight || 0;
+    const A = m.actualBoundingBoxAscent || fs * 0.72, D = m.actualBoundingBoxDescent || 0;
+    ctx.fillStyle = WHITE;
+    ctx.fillText(s, sx - (R - L) / 2, sy + (A - D) / 2);
+    ctx.restore();
+  }
+
+  function drawMarksOverlay() {
+    marks.forEach((m, i) => {
+      const sx = offsetX + m.x * scale, sy = offsetY + m.y * scale;
+      drawMark(vctx, sx, sy, m.d, m.n, scale);
+      if (i === markSel) {
+        // 選択中: 細い点線の円(白の実線の上に黒の点線)
+        const rr = (m.d / 2) * scale + 3;
+        vctx.save();
+        vctx.lineWidth = 1;
+        vctx.beginPath();
+        vctx.arc(sx, sy, rr, 0, Math.PI * 2);
+        vctx.setLineDash([]);
+        vctx.strokeStyle = "#FFFFFF";
+        vctx.stroke();
+        vctx.setLineDash([4, 3]);
+        vctx.strokeStyle = "#000000";
+        vctx.stroke();
+        vctx.restore();
+      }
+    });
+  }
+
+  // 中心を画像内(半径分内側)に収める
+  function clampMarkCenter(x, y, d) {
+    const W = sourceCanvas.width, H = sourceCanvas.height, r = d / 2;
+    x = W <= d ? W / 2 : Math.max(r, Math.min(W - r, x));
+    y = H <= d ? H / 2 : Math.max(r, Math.min(H - r, y));
+    return [x, y];
+  }
+  // 枠box の角の外周の点(左上 → (x0,y0)、右下 → (x1+1,y1+1))
+  function placeMarkAtCorner(m) {
+    const [x0, y0, x1, y1] = m.box;
+    const x = m.corner.includes("w") ? x0 : x1 + 1;
+    const y = m.corner.startsWith("n") ? y0 : y1 + 1;
+    [m.x, m.y] = clampMarkCenter(x, y, m.d);
+    m.atCorner = true;
+  }
+  function maxMarkNumber() {
+    let mx = 0;
+    for (const m of marks) if (m.n > mx) mx = m.n;
+    return mx;
+  }
+  function clampNum(n) { return Math.max(MARK_NUM_MIN, Math.min(MARK_NUM_MAX, n)); }
+
+  // ツールバーの表示を状態に合わせる
+  function syncNumberUI() {
+    const s = marks[markSel];
+    el("numNextLabel").textContent = s ? "選択中の番号" : "次の番号";
+    if (document.activeElement !== numNextInput) numNextInput.value = String(s ? s.n : nextNumber);
+    if (document.activeElement !== numSizeInput) numSizeInput.value = String(s ? s.d : markSize);
+    const cur = (s && s.box) ? s.corner : markCorner;
+    document.querySelectorAll("#numCorner button").forEach((b) => b.classList.toggle("on", b.dataset.corner === cur));
+  }
+
+  function afterMarksChange(msg) {
+    updateButtons();
+    syncNumberUI();
+    redraw();
+    if (msg !== undefined) setStatus(msg); else renderStatus();
+  }
+
+  // 選択を外す(「次の番号」は全マークの最大値+1 に戻る)
+  function deselectMark() {
+    if (markSel < 0) return;
+    markSel = -1;
+    if (marks.length) nextNumber = clampNum(maxMarkNumber() + 1);
+  }
+
+  // マークを追加して選択する。box があればその角へ、無ければ (x,y) へ
+  function addMark(x, y, box) {
+    deselectMark();
+    const n = nextNumber;
+    const m = { n, x: 0, y: 0, d: markSize, box: box ? box.slice() : null, corner: markCorner, atCorner: false };
+    if (m.box) placeMarkAtCorner(m);
+    else [m.x, m.y] = clampMarkCenter(x, y, m.d);
+    marks.push(m);
+    markSel = marks.length - 1;
+    nextNumber = clampNum(n + 1);
+    return m;
+  }
+
+  function resetMarks() {
+    marks = [];
+    markSel = -1;
+    markOp = null;
+  }
+
+  // 仮の番号を焼き込む。push=false のときは直前の枠の確定と同じ履歴にまとめる
+  function burnMarks(push) {
+    if (!marks.length) return false;
+    deselectMark();
+    const list = marks.slice();
+    resetMarks();
+    hoverCursor = null;
+    updateCursor();
+    nextNumber = clampNum(list.reduce((a, m) => Math.max(a, m.n), 0) + 1);
+    if (push) pushHistory();
+    const target = cloneCanvas(sourceCanvas);
+    const tctx = target.getContext("2d");
+    for (const m of list) drawMark(tctx, m.x, m.y, m.d, m.n, 1);
+    sourceCanvas = target;
+    modified = true;
+    updateTitle();
+    const msg = `番号を${list.length}個描き込みました`;
+    afterMarksChange(push ? msg : `${lastStatusMsg} / ${msg}`);
+    return true;
+  }
+
+  function cancelMarks() {
+    if (!marks.length) return false;
+    const mn = marks.reduce((a, m) => Math.min(a, m.n), MARK_NUM_MAX);
+    resetMarks();
+    hoverCursor = null;
+    updateCursor();
+    nextNumber = mn;
+    afterMarksChange("仮の番号を取り消しました");
+    return true;
+  }
+
+  // Enter / 確定ボタン / コピー・保存前: 仮の枠・仮の四角と仮の番号をまとめて確定(履歴は1回)
+  function commitAll() {
+    const a = commitPending();
+    const b = commitCombine();
+    const c = burnMarks(!(a || b));
+    return a || b || c;
+  }
+  // Esc / 取消ボタン: 既存の取消に加えて仮の番号も全部破棄
+  function cancelAll() {
+    const a = cancelPending() || cancelCombine();
+    const b = cancelMarks();
+    return a || b;
+  }
+
+  function deleteSelectedMark() {
+    if (markSel < 0 || markSel >= marks.length) return;
+    const [rm] = marks.splice(markSel, 1);
+    markSel = -1;
+    nextNumber = marks.length ? clampNum(maxMarkNumber() + 1) : rm.n;
+    afterMarksChange(`番号${rm.n}を削除しました`);
+  }
+
+  // Ctrl+Z / 戻すボタン: 最後に追加したマークを1個削除(履歴は使わない)
+  function removeLastMark() {
+    const rm = marks.pop();
+    if (markSel >= marks.length) markSel = -1;
+    nextNumber = marks.length ? clampNum(maxMarkNumber() + 1) : rm.n;
+    afterMarksChange(`番号${rm.n}を削除しました`);
+  }
+
+  function renumberMarks() {
+    if (!marks.length) return;
+    marks.forEach((m, i) => { m.n = clampNum(i + 1); });
+    nextNumber = clampNum(marks.length + 1);
+    afterMarksChange("番号を1から振り直しました");
+  }
+
+  function setMarkCorner(c) {
+    markCorner = c;
+    lsSet("triple_frame_mark_corner", c);
+    const s = marks[markSel];
+    if (s && s.box) {
+      s.corner = c;
+      placeMarkAtCorner(s);
+    }
+    afterMarksChange();
+  }
+
+  function setMarkSize(v) {
+    v = Math.max(MARK_SIZE_MIN, Math.min(MARK_SIZE_MAX, Math.round(v)));
+    markSize = v;
+    lsSet("triple_frame_mark_size", String(v));
+    const s = marks[markSel];
+    if (s && sourceCanvas) {
+      s.d = v;
+      if (s.box && s.atCorner) placeMarkAtCorner(s);
+      else [s.x, s.y] = clampMarkCenter(s.x, s.y, s.d);
+    }
+    afterMarksChange();
+  }
+
+  function setMarkNumber(v) {
+    v = clampNum(Math.round(v));
+    const s = marks[markSel];
+    if (s) s.n = v; else nextNumber = v;
+    afterMarksChange();
+  }
+
+  function nudgeMark(dx, dy) {
+    const s = marks[markSel];
+    if (!s) return;
+    [s.x, s.y] = clampMarkCenter(s.x + dx, s.y + dy, s.d);
+    s.atCorner = false;
+    redraw();
+  }
+
+  // 画面座標 (cx,cy) に当たるマーク(後から追加したものを優先)。無ければ -1
+  function hitMark(cx, cy) {
+    for (let i = marks.length - 1; i >= 0; i--) {
+      const m = marks[i];
+      const sx = offsetX + m.x * scale, sy = offsetY + m.y * scale;
+      const rr = Math.max((m.d / 2) * scale, 6);
+      if ((cx - sx) * (cx - sx) + (cy - sy) * (cy - sy) <= rr * rr) return i;
+    }
+    return -1;
+  }
+
+  // キャンバスの左・上が広がった/戻ったときに仮の番号の座標を合わせる
+  function offsetMarks(dx, dy) {
+    if (!marks.length || (!dx && !dy)) return;
+    for (const m of marks) {
+      m.x += dx; m.y += dy;
+      if (m.box) m.box = [m.box[0] + dx, m.box[1] + dy, m.box[2] + dx, m.box[3] + dy];
+      [m.x, m.y] = clampMarkCenter(m.x, m.y, m.d);
+    }
+  }
+
+  function setNumberMode(on) {
+    numberMode = !!on;
+    numModeInput.checked = numberMode;
+    lsSet("triple_frame_number_mode", numberMode ? "1" : "0");
+    markOp = null;
+    hoverCursor = null;
+    updateCursor();
+    renderStatus();
+  }
+
   // ---------- 座標変換 ----------
   function canvasToImage(cx, cy) {
     const w = sourceCanvas.width, h = sourceCanvas.height;
@@ -1304,6 +1674,9 @@
     panning = null;
     pending = editOp = hoverCursor = null;
     resetCombineState(); // 組み合わせ中の仮の四角は破棄
+    resetMarks();        // 仮の番号も破棄
+    nextNumber = 1;
+    syncNumberUI();
     updateCursor();
     dragStart = dragBox = null;
     el("selText").textContent = "";
@@ -1352,13 +1725,34 @@
     if (!sourceCanvas) return;
     if (e.button === 1 || e.button === 2 || (e.button === 0 && spaceDown)) {
       e.preventDefault(); // 中クリックの自動スクロール等を抑止
-      if (dragStart || panning || editOp) return;
+      if (dragStart || panning || editOp || markOp) return;
       panning = { x: e.clientX, y: e.clientY, ox: offsetX, oy: offsetY, button: e.button };
       updateCursor();
       return;
     }
     if (e.button !== 0) return;
     const [cx, cy] = eventToCanvasXY(e);
+    if (numberMode) {
+      // 番号モード: マーク上 → 選択・ドラッグ移動 / 何もない所 → 次の番号のマークを追加(枠は描かない)
+      e.preventDefault();
+      if (dragStart || editOp || markOp) return;
+      const [rx, ry] = canvasToImageRaw(cx, cy);
+      let idx = hitMark(cx, cy);
+      let wasSelected = false, msg;
+      if (idx >= 0) {
+        wasSelected = idx === markSel;
+        markSel = idx;
+      } else {
+        const added = addMark(rx, ry, null);
+        idx = markSel;
+        msg = `番号${added.n}を追加しました`;
+      }
+      const m = marks[idx];
+      markOp = { idx, offX: m.x - rx, offY: m.y - ry, rx, ry, wasSelected, moved: false };
+      updateCursor();
+      afterMarksChange(msg);
+      return;
+    }
     if (combineMode) {
       e.preventDefault(); // Alt+ドラッグでブラウザのメニュー等が出ないように
       if (dragStart || editOp) return;
@@ -1440,10 +1834,28 @@
       return;
     }
     if (sourceCanvas) lastMouseXY = eventToCanvasXY(e);
+    if (sourceCanvas && markOp) {
+      const [cx, cy] = eventToCanvasXY(e);
+      const [rx, ry] = canvasToImageRaw(cx, cy);
+      const m = marks[markOp.idx];
+      if (!m) { markOp = null; updateCursor(); return; }
+      if (!markOp.moved && Math.hypot((rx - markOp.rx) * scale, (ry - markOp.ry) * scale) < 3) return;
+      markOp.moved = true;
+      [m.x, m.y] = clampMarkCenter(rx + markOp.offX, ry + markOp.offY, m.d);
+      m.atCorner = false;
+      scheduleRedraw();
+      return;
+    }
     if (sourceCanvas && editOp) {
       const [cx, cy] = eventToCanvasXY(e);
       if (editOp.combine) updateCombineOp(cx, cy, e.altKey);
       else updateEditOp(cx, cy);
+      return;
+    }
+    if (numberMode && sourceCanvas && !dragStart) {
+      const [cx, cy] = eventToCanvasXY(e);
+      const cur = (e.target === view && hitMark(cx, cy) >= 0) ? "move" : null;
+      if (cur !== hoverCursor) { hoverCursor = cur; updateCursor(); }
       return;
     }
     if (combineMode && combineRects.length && !dragStart) {
@@ -1479,6 +1891,16 @@
   window.addEventListener("mouseup", (e) => {
     if (panning) {
       if (e.button === panning.button) { panning = null; updateCursor(); }
+      return;
+    }
+    if (markOp) {
+      if (e.button !== 0) return;
+      const op = markOp;
+      markOp = null;
+      // 選択中のマークを動かさずにクリック → 選択解除
+      if (!op.moved && op.wasSelected) deselectMark();
+      updateCursor();
+      afterMarksChange();
       return;
     }
     if (editOp) {
@@ -1623,6 +2045,10 @@
       offsetX -= padLeft * scale;
       offsetY -= padTop * scale;
     }
+    offsetMarks(padLeft, padTop); // 仮の番号も画像と一緒にずらす
+    // 枠に番号を自動で付ける: 確定した枠(拡張後キャンバス上の両端を含む box)の角に次の番号を仮置き
+    const autoMark = autoNumber ? addMark(0, 0, ex.drawBox) : null;
+    if (autoMark) syncNumberUI();
     updateTitle();
     updateButtons();
     redraw();
@@ -1637,6 +2063,7 @@
     } else {
       setStatus(plainMsg);
     }
+    if (autoMark) setStatus(`${lastStatusMsg} / 番号${autoMark.n}を付けました`);
   }
 
   // ---------- Undo ----------
@@ -1645,6 +2072,11 @@
     if (combineRects.length) { // 組み合わせ中は最後に追加した四角を1個消すだけ(履歴は使わない)
       if (editOp || dragStart) return;
       removeLastRect();
+      return;
+    }
+    if (marks.length) { // 仮の番号がある間は最後に追加した番号を1個消すだけ(履歴は使わない)
+      if (markOp) return;
+      removeLastMark();
       return;
     }
     if (!history.length) {
@@ -1657,6 +2089,7 @@
       offsetX += entry.padLeft * scale;
       offsetY += entry.padTop * scale;
     }
+    offsetMarks(-entry.padLeft, -entry.padTop);
     modified = true;
     updateTitle();
     updateButtons();
@@ -1687,8 +2120,7 @@
 
   async function copyImage() {
     if (!sourceCanvas) { setStatus("コピーする画像がありません"); return; }
-    commitPending();
-    commitCombine();
+    commitAll();
     try {
       if (!navigator.clipboard || !window.ClipboardItem) throw new Error("このブラウザはクリップボードへの画像コピーに対応していません");
       const blob = await canvasToBlob(sourceCanvas, "image/png");
@@ -1718,8 +2150,7 @@
 
   async function savePng() {
     if (!sourceCanvas) { setStatus("保存する画像がありません"); return; }
-    commitPending();
-    commitCombine();
+    commitAll();
     try {
       const blob = await canvasToBlob(sourceCanvas, "image/png");
       const name = (originalBaseName || timestampName()) + ".png";
@@ -1734,8 +2165,7 @@
 
   async function saveJpg() {
     if (!sourceCanvas) { setStatus("保存する画像がありません"); return; }
-    commitPending();
-    commitCombine();
+    commitAll();
     try {
       const flat = flattenToWhite(sourceCanvas);
       const blob = await canvasToBlob(flat, "image/jpeg", 0.95);
@@ -1808,8 +2238,8 @@
   el("btnSavePng").addEventListener("click", savePng);
   el("btnSaveJpg").addEventListener("click", saveJpg);
   el("btnUndo").addEventListener("click", undo);
-  el("btnFineCommit").addEventListener("click", () => { commitPending() || commitCombine(); });
-  el("btnFineCancel").addEventListener("click", () => { cancelPending() || cancelCombine(); });
+  el("btnFineCommit").addEventListener("click", () => { commitAll(); });
+  el("btnFineCancel").addEventListener("click", () => { cancelAll(); });
   fineModeInput.addEventListener("change", () => {
     setFineMode(fineModeInput.checked);
     fineModeInput.blur(); // フォーカスが残ると十字キー・Enter がチェックボックスに取られないように
@@ -1818,6 +2248,31 @@
     setCombineMode(combineModeInput.checked);
     combineModeInput.blur();
   });
+
+  // ---------- 番号 UI ----------
+  numModeInput.addEventListener("change", () => {
+    setNumberMode(numModeInput.checked);
+    numModeInput.blur();
+  });
+  numAutoInput.addEventListener("change", () => {
+    autoNumber = numAutoInput.checked;
+    lsSet("triple_frame_auto_number", autoNumber ? "1" : "0");
+    numAutoInput.blur();
+  });
+  numNextInput.addEventListener("change", () => {
+    const v = parseInt(numNextInput.value, 10);
+    if (Number.isFinite(v)) setMarkNumber(v);
+    numNextInput.value = String(marks[markSel] ? marks[markSel].n : nextNumber);
+  });
+  numSizeInput.addEventListener("change", () => {
+    const v = parseInt(numSizeInput.value, 10);
+    if (Number.isFinite(v)) setMarkSize(v);
+    numSizeInput.value = String(marks[markSel] ? marks[markSel].d : markSize);
+  });
+  document.querySelectorAll("#numCorner button").forEach((b) => {
+    b.addEventListener("click", () => { setMarkCorner(b.dataset.corner); b.blur(); });
+  });
+  el("btnRenumber").addEventListener("click", () => { renumberMarks(); el("btnRenumber").blur(); });
 
   // ---------- 線の太さ UI ----------
   // 太さ変更後の再描画。仮の枠・仮の四角があれば新しい太さの許容範囲に収め直す
@@ -1868,10 +2323,33 @@
       }
       return;
     }
+    // 番号モードで選択中のマーク: Delete 削除 / 十字キー 移動(Shiftで10px) / 数字キー 番号を変更
+    if (numberMode && markSel >= 0 && marks[markSel] && !isTextField && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (e.key === "Delete" || e.key === "Backspace") {
+        e.preventDefault();
+        if (!markOp) deleteSelectedMark();
+        return;
+      }
+      const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const dir = ARROWS[e.key];
+      if (dir) {
+        e.preventDefault();
+        if (markOp) return;
+        const step = e.shiftKey ? 10 : 1;
+        nudgeMark(dir[0] * step, dir[1] * step);
+        return;
+      }
+      if (/^[1-9]$/.test(e.key)) {
+        e.preventDefault();
+        setMarkNumber(parseInt(e.key, 10));
+        return;
+      }
+    }
     // 微調整中の仮の枠: Enter 確定 / Esc 取消 / 十字キー 移動 / Ctrl+十字キー 右端・下端の伸縮 (Shiftで10px)
+    // (仮の番号があれば Enter で一緒に焼き込み、Esc で一緒に破棄)
     if (pending && !isTextField && !e.altKey) {
-      if (e.key === "Enter") { e.preventDefault(); commitPending(); return; }
-      if (e.key === "Escape") { e.preventDefault(); cancelPending(); return; }
+      if (e.key === "Enter") { e.preventDefault(); commitAll(); return; }
+      if (e.key === "Escape") { e.preventDefault(); cancelAll(); return; }
       const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       const dir = ARROWS[e.key];
       if (dir) {
@@ -1891,8 +2369,8 @@
     }
     // 組み合わせ中の仮の四角: Enter 確定 / Esc 取消 / Delete 選択中を削除 / 十字キー 移動 / Ctrl+十字キー 右端・下端の伸縮
     if (combineMode && combineRects.length && !isTextField && !e.altKey) {
-      if (e.key === "Enter") { e.preventDefault(); if (!editOp && !dragStart) commitCombine(); return; }
-      if (e.key === "Escape") { e.preventDefault(); if (!editOp && !dragStart) cancelCombine(); return; }
+      if (e.key === "Enter") { e.preventDefault(); if (!editOp && !dragStart) commitAll(); return; }
+      if (e.key === "Escape") { e.preventDefault(); if (!editOp && !dragStart) cancelAll(); return; }
       if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
         if (!editOp && !dragStart) deleteSelectedRect();
@@ -1908,6 +2386,11 @@
         else nudgeCombine(dir[0] * step, dir[1] * step, 0, 0);
         return;
       }
+    }
+    // 仮の番号だけがある: Enter 焼き込み / Esc 全部破棄
+    if (marks.length && !isTextField && !e.altKey) {
+      if (e.key === "Enter") { e.preventDefault(); if (!markOp) commitAll(); return; }
+      if (e.key === "Escape") { e.preventDefault(); if (!markOp) cancelAll(); return; }
     }
     if (!e.ctrlKey && !e.metaKey) return;
     const key = e.key.toLowerCase();
@@ -1954,13 +2437,14 @@
   }
   window.addEventListener("blur", () => {
     spaceDown = false; panning = null;
+    if (markOp) { markOp = null; redraw(); }
     if (editOp && editOp.combine) { editOp = null; snapGuides = null; combineStatus(); redraw(); }
     if (editOp) { editOp = null; pendingStatus(); }
     updateCursor();
   });
 
   window.addEventListener("beforeunload", (e) => {
-    if (sourceCanvas && (modified || pending || combineRects.length)) {
+    if (sourceCanvas && (modified || pending || combineRects.length || marks.length)) {
       e.preventDefault();
       e.returnValue = "";
     }
@@ -1969,6 +2453,7 @@
   window.addEventListener("resize", redraw);
 
   // ---------- 初期化 ----------
+  syncNumberUI();
   updateButtons();
   redraw();
   setStatus("画像を読み込んでください");
